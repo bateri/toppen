@@ -353,6 +353,42 @@ fn the_filter_narrows_the_table_and_a_wrong_pattern_says_what_is_wrong() {
 
 #[test]
 #[ignore = "opens the kit's interpreter: make test-page"]
+fn a_page_that_begins_again_has_the_words_the_program_still_filters_the_table_by() {
+    let (session, mut page) = open_small(WIDE);
+    page.command("filter").expect("the filter is asked for");
+    page.type_text("postgres").expect("the filter is typed");
+    page.wait_for(WITHIN, |page| page.says(" of 54 processes"))
+        .expect("the page says how many are left");
+    // The terminal is started anew and the program runs on: the page begins again, over the program
+    // that still filters the table by the words.
+    drop(page);
+    let mut page = open(&session, WIDE, None).expect("the page opens again");
+    page.wait_for(WITHIN, |page| page.says(" of 54 processes"))
+        .expect("the table is filtered");
+    assert_eq!(
+        page.field("filter/field"),
+        Some("postgres"),
+        "the field says what filters the table: {}",
+        short(&page)
+    );
+    // The words are the page's from there on: a letter less stays so, though the program tells the
+    // table again, and Esc takes them off the field and the table.
+    page.command("filter").expect("the filter is asked for");
+    page.press("backspace").expect("a letter less");
+    page.wait_for(WITHIN, |_| session.table().view().filter == "postgre")
+        .expect("the program has the letter less");
+    page.advance(0.3).expect("a moment");
+    assert_eq!(page.field("filter/field"), Some("postgre"));
+    page.press("escape").expect("escape clears the field");
+    page.wait_for(WITHIN, |page| {
+        page.says("54 processes") && !page.says(" of 54")
+    })
+    .expect("the filter is cleared");
+    assert!(page.field("filter/field").unwrap_or("").is_empty());
+}
+
+#[test]
+#[ignore = "opens the kit's interpreter: make test-page"]
 fn while_the_filter_has_the_keyboard_a_letter_is_its_and_command_k_opens_the_palette() {
     let (session, mut page) = open_small(WIDE);
     page.command("filter").expect("the filter is asked for");

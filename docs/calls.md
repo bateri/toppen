@@ -270,6 +270,10 @@ state is `view`'s, and each message carries it.
   other row is whole. `seq` numbers the messages from 1; `base` is the `seq` of the message the
   places are of, and is not there where every row is whole. A page that does not hold that message
   asks `view` `again`.
+- `view` is the table's state as the program holds it. A page does not hold it past its own end: one
+  that begins again over a program that ran on (the terminal was started anew) puts the words of the
+  first `view.filter` it is told in its field, and from there on the words are what it tells with
+  `view`.
 - `total` is every process; `matched` those the filter lets through (below the `root`, where there is
   one); `visible` the rows of the list, which in a tree or in groups are fewer or more than
   `matched`. `first` is the index of `rows[0]` among the `visible` rows.

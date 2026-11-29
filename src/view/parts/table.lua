@@ -268,6 +268,10 @@ function tab.told(told)
 	T.total, T.matched, T.visible = told.total, told.matched, told.visible
 	T.moved, T.held, T.first, T.rows = told.moved, told.held, told.first, rows
 	T.view = told.view
+	-- (The words the program filters by are the field's where the page begins again: `filter.lua`.)
+	if act.filter_take ~= nil then
+		act.filter_take(told.view.filter)
+	end
 	G.sort = { column = told.view.sort, descending = told.view.descending }
 	-- A row the cursor went to before its words came (keys sent faster than rows are fetched) is
 	-- chosen when they do; until then the cursor is where the person put it, not where the program

@@ -44,6 +44,23 @@ end
 -- Puts `text` in the field, as if it was typed.
 filter.set = set_text
 
+-- Whether the page has heard what the program filters the table by.
+local heard = false
+
+-- The first the program tells of the table says what it filters it by. A page that begins again over
+-- a program that ran on (the terminal was started anew) finds it still filtered by the words typed
+-- before: the field takes them, so that it says why the table is short and Esc takes them off. Once:
+-- after it the words are the page's, and a table told late does not undo what is being typed.
+act.filter_take = function(words)
+	if heard then
+		return
+	end
+	heard = true
+	if type(words) == "string" and words ~= "" and F.value == "" then
+		F.value = words
+	end
+end
+
 -- Adds `term` to what the field holds (once), as if it was typed.
 function filter.add(term)
 	if string.find(" " .. F.value .. " ", " " .. term .. " ", 1, true) ~= nil then
