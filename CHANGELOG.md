@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Fold every branch and open every branch have a second key**, `⌥←` and `⌥→`, for a keyboard that types `[` and `]` with `⌥` (a Turkish one).
+
+### Changed
+
+- **`⌘,` does not open the settings on a Mac**: it is bateri's own Settings and never reached toppen there. `F2` does (and `Ctrl+,` off a Mac).
+
 ### Fixed
 
 - **The filter no longer looks empty over a filtered table.** After the terminal was restarted with

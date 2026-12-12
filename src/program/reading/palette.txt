@@ -1,6 +1,6 @@
 focus: field k7wf7y
 rest: motion
-note: behind the modal in front, 59 items of the page, not read
+note: behind the modal in front, 212 items of the page, not read
 items:
 xtdnja  dialog "Command palette" [action "Close"]
 hnjh0a    listbox "List"
@@ -31,8 +31,8 @@ commands:
   "Show the process tree" [t, f5] (disabled)
   "Group processes by name" [g] (disabled)
   "Fold or open the branch" [f] (disabled)
-  "Fold every branch" [[] (disabled)
-  "Open every branch" []] (disabled)
+  "Fold every branch" [[, alt+left] (disabled)
+  "Open every branch" [], alt+right] (disabled)
   "Sort by the next column" [>, f6] (disabled)
   "Sort by the previous column" [<] (disabled)
   "Reverse the order" [r] (disabled)
@@ -60,7 +60,7 @@ commands:
   "Copy the working folder" (disabled)
   "Find a command or a process" [cmd+k, ctrl+k] (disabled)
   "Show the keys" [?, f1] (disabled)
-  "Open the settings" [cmd+,, f2] (disabled)
+  "Open the settings" [f2] (disabled)
   "End it (TERM)" (disabled)
   "Interrupt it (INT)" (disabled)
   "Hang it up (HUP)" (disabled)

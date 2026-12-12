@@ -92,6 +92,11 @@ fn a_linux_keyboard_sorts_filters_opens_the_palette_the_help_and_a_card_with_its
         );
         page.press("escape")?;
         page.advance(0.4)?;
+        // The settings are F2 and, where ⌘, is no key to leave to the host, Ctrl+,.
+        page.press("ctrl+,")?;
+        page.wait_for(WITHIN, |page| page.says("Settings"))?;
+        page.press("escape")?;
+        page.advance(0.4)?;
         // A card at length.
         page.press("1")?;
         page.wait_for(WITHIN, |page| page.says("Processor use"))?;

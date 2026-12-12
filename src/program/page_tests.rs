@@ -405,6 +405,26 @@ fn while_the_filter_has_the_keyboard_a_letter_is_its_and_command_k_opens_the_pal
     assert!(page.says("Show the process tree"), "{}", short(&page));
 }
 
+/// A key a field takes is the field's: ⌥← in the filter is the field's, and folds no branch.
+#[test]
+#[ignore = "opens the kit's interpreter: make test-page"]
+fn the_keys_that_fold_the_tree_are_the_filters_while_it_has_the_keyboard() {
+    let (session, mut page) = open_small(WIDE);
+    page.press("t").expect("t is pressed");
+    page.wait_for(WITHIN, |_| session.table().view().mode == Mode::Tree)
+        .expect("the program has the tree");
+    page.command("filter").expect("the filter is asked for");
+    page.press("alt+left")
+        .expect("alt+left is pressed in the filter");
+    page.press("[").expect("[ is pressed in the filter");
+    page.wait_for(WITHIN, |_| session.table().view().filter == "[")
+        .expect("the bracket is in the filter and the tree is as it was");
+    assert!(
+        !page.words().iter().any(|word| word.starts_with('+')),
+        "no branch is folded"
+    );
+}
+
 #[test]
 #[ignore = "opens the kit's interpreter: make test-page"]
 fn the_tree_folds_into_its_branches_and_opens_again() {
@@ -420,14 +440,18 @@ fn the_tree_folds_into_its_branches_and_opens_again() {
     };
     page.wait_for(WITHIN, |page| rows(page) > 20)
         .expect("the tree has its rows");
-    page.command("fold_all").expect("every branch is folded");
-    page.wait_for(WITHIN, |page| {
-        rows(page) < 10 && page.words().iter().any(|word| word.starts_with('+'))
-    })
-    .expect("the branches are folded into a row each");
-    page.command("open_all").expect("every branch is opened");
-    page.wait_for(WITHIN, |page| rows(page) > 20)
-        .expect("the branches are open again");
+    // Each of the two keys of folding every branch and of opening every branch does it: `[` and `]`, and
+    // ⌥← and ⌥→ for a keyboard that types those with ⌥.
+    for (fold, open) in [("alt+left", "]"), ("[", "alt+right")] {
+        page.press(fold).expect("every branch is folded");
+        page.wait_for(WITHIN, |page| {
+            rows(page) < 10 && page.words().iter().any(|word| word.starts_with('+'))
+        })
+        .expect("the branches are folded into a row each");
+        page.press(open).expect("every branch is opened");
+        page.wait_for(WITHIN, |page| rows(page) > 20)
+            .expect("the branches are open again");
+    }
     // The key of the mode in force goes back to the flat list.
     page.press("t").expect("t is pressed again");
     page.wait_for(WITHIN, |_| session.table().view().mode == Mode::Flat)

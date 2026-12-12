@@ -73,7 +73,7 @@ The program looks at the machine only while its view is open and the updates are
 - **/** filters: words match the name and the command line, `/regex/`, `!` for what does not match,
   `user:root`, `pid:42`, `state:R`, `cpu>50`, `mem>500M`. **Esc** clears it.
 - **t** shows the processes as a tree, **g** groups the ones of one name, **f** folds or opens a
-  branch (**[** and **]** every branch), **o** narrows the table to one process and what is below it,
+  branch (**[** and **]**, or **⌥←** and **⌥→**, every branch), **o** narrows the table to one process and what is below it,
   **m** marks a process.
 - For two seconds after the pointer moves over the table, and three after a key or a click, the rows
   keep their places however the numbers change, so a row does not slip away as it is aimed at; a
@@ -131,7 +131,7 @@ The program looks at the machine only while its view is open and the updates are
 
 ### Settings
 
-**F2** (or **Cmd+,**, **Ctrl+,** where the terminal sends it) opens the settings, kept in `~/.config/toppen/settings.json`
+**F2** (and **Ctrl+,** where toppen draws the page itself) opens the settings, kept in `~/.config/toppen/settings.json`
 (`$XDG_CONFIG_HOME/toppen/`, or `$TOPPEN_CONFIG_DIR`). The window changes them; the file can be
 edited by hand:
 

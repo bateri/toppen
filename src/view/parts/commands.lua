@@ -7,6 +7,9 @@
 local kit = require("../lib/kit")
 local keys = require("@pencere/keys")
 
+-- On a Mac ⌘, is bateri's Settings, which a pane never gets; elsewhere the page has it.
+local mac = pencere.keyboard() == "mac"
+
 local S = kit.S
 
 local commands = {}
@@ -38,8 +41,8 @@ local TABLE = {
 	{ id = "tree", title = "Show the process tree", group = "Table", keys = { "t", "f5" } },
 	{ id = "group", title = "Group processes by name", group = "Table", keys = { "g" } },
 	{ id = "fold", title = "Fold or open the branch", group = "Table", keys = { "f" } },
-	{ id = "fold_all", title = "Fold every branch", group = "Table", keys = { "[" } },
-	{ id = "open_all", title = "Open every branch", group = "Table", keys = { "]" } },
+	{ id = "fold_all", title = "Fold every branch", group = "Table", keys = { "[", "alt+left" } },
+	{ id = "open_all", title = "Open every branch", group = "Table", keys = { "]", "alt+right" } },
 	{ id = "sort_next", title = "Sort by the next column", group = "Table", keys = { ">", "f6" } },
 	{ id = "sort_prev", title = "Sort by the previous column", group = "Table", keys = { "<" } },
 	{ id = "reverse", title = "Reverse the order", group = "Table", keys = { "r" } },
@@ -72,7 +75,7 @@ local TABLE = {
 
 	{ id = "palette", title = "Find a command or a process", group = "Toppen", keys = { "mod+k", "ctrl+k" } },
 	{ id = "help", title = "Show the keys", group = "Toppen", keys = { "?", "f1" } },
-	{ id = "settings", title = "Open the settings", group = "Toppen", keys = { "mod+,", "f2" } },
+	{ id = "settings", title = "Open the settings", group = "Toppen", keys = mac and { "f2" } or { "f2", "mod+," } },
 }
 for _, signal in commands.SIGNALS do
 	TABLE[#TABLE + 1] = { id = signal.id, title = signal.title, group = "Process", when = "process" }
@@ -95,12 +98,13 @@ local function canon(parsed)
 end
 
 -- The keys the table, the fields and the dialogs have for themselves, and the terminal's own (the
--- keys of bateri that a pane never gets: ⌘P ⌘W ⌘O ⌘T ⌘N ⌘D ⌘[ ⌘] ⌘1–9, ⌥⌘ and the arrows, ⌃Space).
+-- keys of bateri that a pane never gets: ⌘P ⌘W ⌘O ⌘T ⌘N ⌘D ⌘, ⌘[ ⌘] ⌘1–9, ⌥⌘ and the arrows, ⌃Space, and the
+-- ones below; the whole list is pencere's `kept.txt`, which `pencere test` holds every command to).
 local TAKEN = {}
 for _, name in { "up", "down", "left", "right", "enter", "escape", "tab", "home", "end", "page_up", "page_down", "backspace", "delete" } do
 	TAKEN[name] = "is used by the table, the fields and the dialogs"
 end
-for _, words in { "cmd+p", "cmd+w", "cmd+o", "cmd+t", "cmd+n", "cmd+d", "cmd+[", "cmd+]", "ctrl+space", "alt+cmd+up", "alt+cmd+down", "alt+cmd+left", "alt+cmd+right" } do
+for _, words in { "cmd+p", "cmd+w", "cmd+o", "cmd+t", "cmd+n", "cmd+d", "cmd+,", "cmd+[", "cmd+]", "ctrl+space", "alt+cmd+up", "alt+cmd+down", "alt+cmd+left", "alt+cmd+right", "shift+cmd+d", "shift+cmd+a", "shift+cmd+p", "shift+cmd+n", "ctrl+tab", "ctrl+shift+tab", "cmd+h", "cmd+m", "cmd+q" } do
 	local parsed = keys.parse(words)
 	TAKEN[canon(parsed)] = "is the terminal's own"
 end
