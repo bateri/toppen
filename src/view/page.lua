@@ -107,15 +107,17 @@ end
 
 -- --- What the person does ---------------------------------------------------------------------------------------
 
+-- Does the command `id`. `near` is the element a menu opens by (the button that asked).
 local function command(id, near)
 	if id == "pause" then
 		act.toggle_pause()
 	elseif id == "filter" then
 		machine.close()
 		if ports.state.open then
-			return u:focus(u:name("ports-filter", "field"))
+			u:focus(u:name("ports-filter", "field"))
+		else
+			filter.focus()
 		end
-		return filter.focus()
 	elseif id == "interval_faster" then
 		act.step_interval(-1)
 	elseif id == "interval_slower" then
@@ -153,68 +155,41 @@ local function command(id, near)
 	elseif id == "ports" then
 		machine.close()
 		ports.toggle()
-	elseif ports.command(id) then
-		return true
-	else
-		local reply = actions.command(id, near)
-		if reply ~= nil then
-			return reply
-		end
+	elseif not ports.command(id) then
+		actions.command(id, near)
 	end
-	return true
 end
 
 act.run = command
 
--- What an action of a component comes to.
+-- The parts of the page that take the actions of their own components.
+local PARTS = { tab, filter, machine, ports, detail, actions, palette, help, settings }
+
+-- Does what an action of a component comes to: the part it is of takes it.
 local function on_action(action)
-	if action.from == "status" then
-		status.action(action)
-		return true
-	end
 	local from, kind = action.from, action.kind
-	local reply = tab.action(action)
-	if reply == nil then
-		reply = filter.action(action)
+	if from == "status" then
+		status.action(action)
+		return
 	end
-	if reply == nil then
-		reply = machine.action(action)
+	for _, part in PARTS do
+		if part.action(action) then
+			return
+		end
 	end
-	if reply == nil then
-		reply = ports.action(action)
+	if from == "commands" and kind == "command" then
+		command(action.id)
+	elseif (from == "row-menu" or from == "signal-menu" or from == "ports-menu") and kind == "menu" then
+		command(action.entry)
+	elseif string.sub(from, 1, 3) == "do-" and kind == "press" then
+		command(string.sub(from, 4), from)
 	end
-	if reply == nil then
-		reply = detail.action(action)
-	end
-	if reply == nil then
-		reply = actions.action(action)
-	end
-	if reply == nil then
-		reply = palette.action(action)
-	end
-	if reply == nil then
-		reply = help.action(action)
-	end
-	if reply == nil then
-		reply = settings.action(action)
-	end
-	if reply == nil and from == "commands" and kind == "command" then
-		reply = command(action.id)
-	elseif reply == nil and (from == "row-menu" or from == "signal-menu" or from == "ports-menu") and kind == "menu" then
-		reply = command(action.entry)
-	elseif reply == nil and string.sub(from, 1, 3) == "do-" and kind == "press" then
-		reply = command(string.sub(from, 4), from)
-	end
-	if reply == nil then
-		reply = true
-	end
-	return reply
 end
 
--- A key no component took: the interval.
+-- A key no component took: Esc, which goes back, and the arrows of a card's details. Whether it did something.
 local function key(event)
 	if u.holder ~= "page" then
-		return nil
+		return false
 	end
 	local name = event.key
 	if name == "escape" and machine.state.open ~= nil then
@@ -226,19 +201,17 @@ local function key(event)
 	elseif name == "escape" and detail.state.open then
 		detail.close()
 		return true
-	elseif machine.key(event) then
-		return true
 	end
-	return nil
+	return machine.key(event) == true
 end
 
 -- The pointer is a hand over what answers a press (a button, a tab, a row, a head, a card) and the arrow elsewhere.
--- A shape the library asks for stays its own: the edge of a column sizes it, and a scrim is no button. (A field the host
--- draws answers no press, so it is not asked about.)
+-- A shape the library asks for (`u:handle`, before this) stays its own: the edge of a column sizes it, and a scrim is no
+-- button. (A field the host draws answers no press, so it is not asked about.)
 local NOT_A_BUTTON = { edge = true, handle = true, scrim = true }
 
--- The inputs whose reply is the pointer's shape: a reply to one that says no shape is the arrow (the kit's bridge),
--- so the shape is said again at each of them, not only when it changes.
+-- The inputs of the pointer: the answer to one that asks for no shape is the arrow, so the shape is asked for at each of
+-- them, not only when it changes.
 local POINTER_INPUTS = {
 	move = true,
 	leave = true,
@@ -256,36 +229,31 @@ local POINTER_INPUTS = {
 -- Where the pointer is on the page, for an input that does not say (nil off the page).
 local pointer_at = nil
 
-local function hand(reply, at)
-	local shape = type(reply) == "table" and reply.cursor or nil
+local function hand(at)
 	-- The library has a shape of its own to keep (an edge, held or not) or the pointer is held: it is not the page's.
-	-- The library says its shape only when it changes: it is said again here.
-	if (shape ~= nil and shape ~= "arrow") or u.cursor ~= nil or u.capture ~= nil then
-		if shape == nil and u.cursor ~= nil then
-			return b.merge(reply, { cursor = u.cursor })
-		end
-		return reply
+	if at == nil or u.cursor ~= nil or u.capture ~= nil then
+		return
 	end
-	local over = false
-	local name = at ~= nil and pencere.layout.hit(at) or nil
-	if name ~= nil then
-		local part = u:part_of(name)
-		over = not (part ~= nil and NOT_A_BUTTON[part.part])
+	local name = b.layout.hit(at)
+	if name == nil then
+		return
 	end
-	if over then
-		return b.merge(reply, { cursor = "pointer" })
+	local part = u:part_of(name)
+	if part == nil or not NOT_A_BUTTON[part.part] then
+		b.cursor("pointer")
 	end
-	return reply
 end
 
 local function handle(event)
 	-- A command waits for its key in the settings: the next key is its, whatever the key is.
 	if event.type == "key" and settings.capturing() then
-		return kit.take(settings.capture(event))
+		settings.capture(event)
+		return true
 	end
-	local reply, actions, taken = u:handle(event)
+	local frame, actions, taken = u:handle(event)
 	for _, action in actions do
-		reply = b.merge(reply, on_action(action))
+		on_action(action)
+		frame = true
 	end
 	local kind = event.type
 	if kind == "leave" then
@@ -295,33 +263,22 @@ local function handle(event)
 	end
 	if kind == "move" then
 		tab.pointer(tab.contains({ x = event.x, y = event.y }))
-		if machine.pointer(event.x, event.y) then
-			reply = b.merge(reply, true)
-		end
+		frame = machine.pointer(event.x, event.y) or frame
 	elseif kind == "leave" then
 		tab.pointer(false)
-		if machine.leave() then
-			reply = b.merge(reply, true)
-		end
+		frame = machine.leave() or frame
 	end
 	if not taken then
 		if kind == "key" then
-			reply = b.merge(reply, key(event))
+			frame = key(event) or frame
 		elseif kind == "press" then
-			local pressed = tab.event(event)
-			if pressed == nil then
-				pressed = detail.event(event)
-			end
-			if pressed == nil then
-				pressed = machine.event(event)
-			end
-			reply = b.merge(reply, pressed)
+			frame = tab.event(event) or detail.event(event) or machine.event(event) or frame
 		end
 	end
 	if POINTER_INPUTS[kind] then
-		reply = hand(reply, pointer_at)
+		hand(pointer_at)
 	end
-	return kit.take(reply)
+	return frame
 end
 
 -- --- Starting ----------------------------------------------------------------------------------------------------------

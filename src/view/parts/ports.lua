@@ -88,9 +88,9 @@ local function subscribe()
 		end
 		if not P.focused and #P.rows > 0 then
 			P.focused = true
-			kit.gather(u:focus(u:name("ports", "body")))
+			u:focus(u:name("ports", "body"))
 		end
-		return kit.take(true)
+		return true
 	end)
 end
 
@@ -111,7 +111,7 @@ function ports.hide()
 		b.cancel(P.sub)
 		P.sub = nil
 	end
-	kit.gather(u:focus(u:name("procs", "body")))
+	u:focus(u:name("procs", "body"))
 end
 
 function ports.toggle()
@@ -388,25 +388,26 @@ local function row_menu(place, at)
 	return u:menu("ports-menu", entries, { at = at })
 end
 
--- An action of the view. Whether it was its own, and its reply.
+-- An action of the view. Whether it was its own (nil where not).
 function ports.action(action)
 	local from, kind = action.from, action.kind
 	if from == "ports-filter" then
 		if kind == "change" then
 			change(action.text)
 		elseif kind == "submit" then
-			return u:focus(u:name("ports", "body"))
+			u:focus(u:name("ports", "body"))
 		elseif kind == "escape" then
 			if P.field.value ~= "" then
 				change("")
 			else
-				return u:focus(u:name("ports", "body"))
+				u:focus(u:name("ports", "body"))
 			end
 		end
 		return true
 	elseif from == "ports-clear" and kind == "press" then
 		change("")
-		return u:focus(u:name("ports-filter", "field"))
+		u:focus(u:name("ports-filter", "field"))
+		return true
 	elseif from == "screen" and kind == "select" then
 		if action.key == "ports" then
 			ports.show()
@@ -444,7 +445,7 @@ function ports.command(id)
 	elseif id == "copy_address" or id == "copy_port" then
 		local words = id == "copy_address" and ports.address() or ports.port()
 		if words ~= nil then
-			kit.gather({ copy = words })
+			b.copy(words)
 			actions.toast(id == "copy_address" and "Copied the address." or "Copied the port.", "ok", 2)
 		end
 		return true

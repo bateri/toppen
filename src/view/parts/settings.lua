@@ -107,19 +107,16 @@ local function words_of(event)
 	return table.concat(parts, "+")
 end
 
--- A key pressed while a command waits for one. Its reply.
+-- A key pressed while a command waits for one.
 function settings.capture(event)
 	local id = Z.capture
-	if event.type ~= "key" then
-		return true
-	end
 	local words = words_of(event)
 	if words == nil then
-		return true
+		return
 	elseif words == "escape" then
 		Z.capture = nil
 		Z.note = nil
-		return true
+		return
 	end
 	local held = {}
 	for command_id, list in values().keys or {} do
@@ -131,14 +128,13 @@ function settings.capture(event)
 		local ok, why = commands.check(id, words)
 		if not ok then
 			Z.note = string.format("%s %s.", keys.label(words), why)
-			return true
+			return
 		end
 		held[id] = { words }
 	end
 	Z.capture = nil
 	Z.note = nil
 	save({ keys = next(held) ~= nil and held or b.json.null })
-	return true
 end
 
 -- --- Drawing ---------------------------------------------------------------------------------------------

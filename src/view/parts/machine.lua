@@ -67,7 +67,7 @@ function machine.close()
 	S.open_card = nil
 	M.hover = nil
 	tell()
-	kit.gather(u:focus(u:name("procs", "body")))
+	u:focus(u:name("procs", "body"))
 end
 
 -- The key of the card: opens it, or closes it where it is open.

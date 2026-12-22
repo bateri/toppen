@@ -9,6 +9,7 @@
 ### Changed
 
 - **`⌘,` does not open the settings on a Mac**: it is bateri's own Settings and never reached toppen there. `F2` does (and `Ctrl+,` off a Mac).
+- **Needs a bateri that opens `lua` 0.2 pages.**
 
 ### Fixed
 

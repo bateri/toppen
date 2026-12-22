@@ -124,7 +124,7 @@ function overview.start()
 		elseif told.kind == "sample" then
 			sampled(told)
 		end
-		return kit.take(true)
+		return true
 	end)
 end
 

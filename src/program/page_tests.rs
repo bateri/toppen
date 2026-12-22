@@ -277,7 +277,10 @@ fn cpu_column(page: &Page) -> Vec<f64> {
 #[test]
 #[ignore = "opens the kit's interpreter: make test-page"]
 fn the_table_lists_the_busiest_processes_first_under_its_headers() {
-    let (session, page) = open_small(WIDE);
+    // The fixture machine is looked at once: its processes come and go with each look, so how many there are
+    // would depend on how long the page took to open.
+    let session = session_over(Fixture::small(), Duration::from_secs(3600));
+    let page = open(&session, WIDE, None).expect("the page opens");
     for header in [
         "Name", "PID", "User", "CPU", "Memory", "Threads", "State", "Time",
     ] {
@@ -865,6 +868,11 @@ fn the_menu_of_a_row_does_what_the_keys_do() {
     page.pick_titled("Copy the process id")
         .expect("the entry is chosen");
     wait_for_said(&mut page, "Copied the process id.");
+    let copied = page.copies().last().expect("the id is on the pasteboard");
+    assert!(
+        copied.by_person && copied.text.parse::<u32>().is_ok(),
+        "{copied:?}"
+    );
     page.right_click("procs/row/1")
         .expect("the row is pressed with the right button");
     page.pick_titled("Kill it (KILL)")
@@ -1117,7 +1125,8 @@ fn the_palette_does_a_command_and_filters_the_table_by_what_is_typed() {
     page.press("enter").expect("the command is done");
     page.wait_for(WITHIN, |_| session.table().view().mode == Mode::Tree)
         .expect("the table is a tree");
-    page.advance(0.2).expect("the keyboard is given back");
+    // (The palette is drawn while it fades: one asked for again before it has gone is not the only one there.)
+    page.advance(0.5).expect("the palette has gone");
     // A name that is no command is the table's filter.
     page.press("ctrl+k")
         .expect("the palette is asked for again");

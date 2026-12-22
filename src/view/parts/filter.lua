@@ -23,12 +23,12 @@ local MODES = {
 
 -- Puts the keyboard in the field, for `/`.
 function filter.focus()
-	return u:focus(u:name("filter", "field"))
+	u:focus(u:name("filter", "field"))
 end
 
 -- Puts the keyboard back in the table.
 function filter.leave()
-	return u:focus(u:name("procs", "body"))
+	u:focus(u:name("procs", "body"))
 end
 
 local function set_text(text)
@@ -69,26 +69,27 @@ function filter.add(term)
 	set_text(F.value == "" and term or (F.value .. " " .. term))
 end
 
--- An action of the bar. Whether it was the bar's, and its reply.
+-- An action of the bar. Whether it was the bar's (nil where not).
 function filter.action(action)
 	local from, kind = action.from, action.kind
 	if from == "filter" then
 		if kind == "change" then
 			set_text(action.text)
 		elseif kind == "submit" then
-			return filter.leave()
+			filter.leave()
 		elseif kind == "escape" then
 			-- The first escape clears the field, the next leaves it.
 			if F.value ~= "" then
 				set_text("")
 			else
-				return filter.leave()
+				filter.leave()
 			end
 		end
 		return true
 	elseif from == "filter-clear" and kind == "press" then
 		set_text("")
-		return filter.focus()
+		filter.focus()
+		return true
 	elseif from == "mode" and kind == "select" then
 		tab.set_mode(action.key)
 		return true

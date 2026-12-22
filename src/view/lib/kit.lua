@@ -1,7 +1,6 @@
 -- What every file of the page shares: the kit's builders, the library's context `u` (which
--- remembers the pointer and the keyboard and gives the components), the page's state, the reply that
--- what the page does is gathered into, and the few pieces the page is made of more than once (an
--- icon, the keys of a command).
+-- remembers the pointer and the keyboard and gives the components), the page's state, the calls of the
+-- program, and the few pieces the page is made of more than once (an icon, the keys of a command).
 
 local keys = require("@pencere/keys")
 local lib = require("@pencere/ui")
@@ -62,34 +61,13 @@ local SIZE = {
 	kept = 900,
 }
 
--- --- What the page does is gathered into one reply ---------------------------------------------
---
--- What an action asks of the host (the keyboard, the pasteboard, a link) is put here as it is
--- decided, wherever in the page that is, and every way into the page (an event, an answer of the
--- program, a timer) hands it out with its own reply.
+-- --- Asking the program ------------------------------------------------------------------------------
 
-local gathered = nil
-
-local function gather(reply)
-	gathered = b.merge(gathered, reply)
-end
-
--- The reply of a way into the page: `reply` with what was gathered.
-local function take(reply)
-	local out = gathered
-	gathered = nil
-	return b.merge(out, reply)
-end
-
--- Asks the program to do `method`; `done(result, err)` is called with its answer, and what it
--- gathered goes out with that answer's reply. `err` is { code =, message = }.
+-- Asks the program to do `method`; `done(result, err)` is called with its answer, and a frame is drawn
+-- unless it returns false. `err` is { code =, message = }.
 local function call(method, params, done)
 	return b.call(method, params, function(result, err)
-		local reply = nil
-		if done then
-			reply = done(result, err)
-		end
-		return take(reply == nil and true or reply)
+		return done == nil or done(result, err) ~= false
 	end)
 end
 
@@ -144,8 +122,6 @@ return {
 	S = S,
 	SIZE = SIZE,
 	act = act,
-	gather = gather,
-	take = take,
 	call = call,
 	icon = icon,
 	keys_of = keys_of,

@@ -91,7 +91,7 @@ function palette.view(root)
 	}))
 end
 
--- An action of the palette: whether it was one, and its reply.
+-- An action of the palette. Whether it was one (nil where not).
 function palette.action(action)
 	if type(action.from) ~= "string" or string.match(action.from, "^palette%d+$") == nil then
 		return nil
@@ -108,9 +108,9 @@ function palette.action(action)
 		local item = action.item
 		if item.text ~= nil then
 			filter.set(item.text)
-			return true
+		else
+			act.run(item.key)
 		end
-		return act.run(item.key)
 	end
 	return true
 end

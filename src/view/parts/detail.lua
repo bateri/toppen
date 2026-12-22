@@ -100,14 +100,14 @@ local function again(key, round)
 			fetch(key)
 			again(key, round)
 		end
-		return kit.take(true)
+		return true
 	end)
 end
 
 local function watch(key)
 	D.sub = b.subscribe("process", { pid = key.pid, start = key.start }, function(told)
 		if D.key ~= key then
-			return nil
+			return false
 		end
 		if told.gone then
 			D.ended = true
@@ -116,7 +116,7 @@ local function watch(key)
 			push(D.series.cpu, told.cpu)
 			push(D.series.mem, told.mem)
 		end
-		return kit.take(true)
+		return true
 	end)
 end
 
@@ -157,7 +157,7 @@ function detail.close()
 	D.open, D.key, D.info, D.live = false, nil, nil, nil
 	D.split.drawer = false
 	D.round += 1
-	kit.gather(u:focus(u:name("procs", "body")))
+	u:focus(u:name("procs", "body"))
 end
 
 -- The row of the table opened (Enter, a double click): its process shown.

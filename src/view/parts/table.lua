@@ -130,7 +130,7 @@ local function sync_hold()
 		b.time.after(T.keyed - now + 0.05, function()
 			T.waking = false
 			sync_hold()
-			return kit.take(true)
+			return true
 		end)
 	end
 end
@@ -197,15 +197,9 @@ local function fill()
 	end
 end
 
--- The page was laid out: the rows that came into view are asked for, in the next frame (a layout has
--- no reply to ask in). A timer only where there is something to ask, or the page would never settle.
+-- The page was laid out: the rows that came into view are asked for.
 function tab.settle()
-	if missing() ~= nil then
-		b.time.after(0, function()
-			fill()
-			return kit.take(nil)
-		end)
-	end
+	fill()
 end
 
 -- --- What the program told ---------------------------------------------------------------------------------
@@ -324,7 +318,7 @@ function tab.told(told)
 	end
 	if not T.focused then
 		T.focused = true
-		kit.gather(u:focus(u:name("procs", "body")))
+		u:focus(u:name("procs", "body"))
 	end
 end
 
@@ -374,7 +368,7 @@ end
 function tab.start()
 	b.subscribe("processes", {}, function(told)
 		tab.told(told)
-		return kit.take(true)
+		return true
 	end)
 end
 
@@ -805,7 +799,7 @@ function tab.columns_menu(at)
 	return u:menu("columns-menu", entries, { at = at })
 end
 
--- An action of the grid or of its menus. Whether it was the table's, and its reply.
+-- An action of the grid or of its menus. Whether it was the table's (nil where not).
 function tab.action(action)
 	local from, kind = action.from, action.kind
 	if from == "procs" then

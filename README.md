@@ -15,8 +15,8 @@ and Linux on arm64 and x86_64:
 curl -fsSL https://raw.githubusercontent.com/bateri/toppen/main/install.sh | sh
 ```
 
-A terminal that hosts pencere views ([bateri](https://github.com/bateri/bateri), from its 0.23) shows the
-view in its pane. A terminal that speaks Kitty's graphics protocol (Ghostty, kitty) is drawn on:
+A terminal that hosts pencere views and opens `lua` 0.2 pages ([bateri](https://github.com/bateri/bateri))
+shows the view in its pane. A terminal that speaks Kitty's graphics protocol (Ghostty, kitty) is drawn on:
 toppen shows the same page there as pictures, on a keyboard where Ctrl is what Cmd is on a Mac. Any other
 terminal is given a summary of the machine, as `top -l 1` prints one. `PENCERE_TUI=1` asks for the drawing
 in any terminal, `PENCERE_TUI=0` for the summary.

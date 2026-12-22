@@ -2,12 +2,9 @@
 -- A canvas has no size of its own and draws in its own points, so each graph is given the width and
 -- height it is laid out at.
 
+local charts = require("@pencere/charts")
 local kit = require("../lib/kit")
 local dither = require("../vendor/dither")
-
--- `@pencere/charts` is the terminal's, not toppen's: a terminal whose kit came before it has none,
--- and there the graphs are drawn as toppen drew them before it, smooth (`smooth_area`, below).
-local has_charts, charts = pcall(require, "@pencere/charts")
 
 local b = kit.b
 
@@ -38,69 +35,14 @@ function graph.ceiling(lines, count, floor)
 	return top
 end
 
--- An area graph is drawn in the dots of `vendor/dither`, a painter of the model of `@pencere/charts`.
-local painter = has_charts and dither or nil
-
--- An area graph drawn on its own, for a terminal with no `@pencere/charts`: the line, the area under
--- it and the moment `back` marks, as `charts.smooth` draws them.
-local function smooth_area(lines, count, ceiling, w, h, back)
-	local paths = {}
-	-- A rule at the half, quiet.
-	for _, fraction in { 0.5 } do
-		local y = math.floor(h * fraction) + 0.5
-		paths[#paths + 1] = b.path():move_to(0, y):line_to(w, y):stroke(1, b.alpha("foreground", 0.07))
-	end
-	local step = count > 1 and w / (count - 1) or w
-	local inner = h - 2
-	for _, line in lines do
-		local values = tail(line.values, count)
-		local n = #values
-		if n >= 2 then
-			local x0 = w - (n - 1) * step
-			local outline = b.path()
-			local area = b.path()
-			for index, value in values do
-				local x = x0 + (index - 1) * step
-				local y = 1 + inner - math.min(math.max(value / ceiling, 0), 1) * inner
-				if index == 1 then
-					area:move_to(x, h):line_to(x, y)
-					outline:move_to(x, y)
-				else
-					area:line_to(x, y)
-					outline:line_to(x, y)
-				end
-			end
-			area:line_to(w, h):close():fill(b.alpha(line.role, 0.2))
-			outline:stroke(1.5, line.role)
-			paths[#paths + 1] = area
-			paths[#paths + 1] = outline
-		end
-	end
-	if back ~= nil and back >= 0 and back <= count - 1 then
-		local x = w - back * step
-		paths[#paths + 1] = b.path():move_to(x, 0):line_to(x, h):stroke(1, b.alpha("foreground", 0.45))
-		for _, line in lines do
-			local values = tail(line.values, count)
-			local value = values[#values - back]
-			if value ~= nil then
-				local y = 1 + inner - math.min(math.max(value / ceiling, 0), 1) * inner
-				paths[#paths + 1] = b.path():rect(x - 2, y - 2, 4, 4):fill(line.role)
-			end
-		end
-	end
-	return b.div():w(w):h(h):no_shrink():clip():child(b.canvas(paths):size(w, h))
-end
-
 -- An area graph of `lines` (each { values =, role = }), the last `count` samples of them, between 0
 -- and `ceiling`, `w` by `h` points. A line shorter than `count` starts from the right. `back` (a
 -- whole number of samples from the newest, or nil) marks one moment: a rule down the graph and a dot
--- on each line, where the pointer is. `plain` draws it smooth whatever the look: a graph of which a
--- page has dozens (a processor's cores), whose dots together would take more of the page's memory
--- than it has. `id` names it, so that its drawing is kept while only the pointer moves.
+-- on each line, where the pointer is. It is drawn in the dots of `vendor/dither`, a painter of the
+-- model of `@pencere/charts`; `plain` draws it smooth: a graph of which a page has dozens (a
+-- processor's cores), whose dots together would take more of the page's memory than it has. `id`
+-- names it, so that its drawing is kept while only the pointer moves.
 function graph.area(lines, count, ceiling, w, h, back, plain, id)
-	if not has_charts then
-		return smooth_area(lines, count, ceiling, w, h, back)
-	end
 	return charts.area({
 		id = id,
 		w = w,
@@ -109,7 +51,7 @@ function graph.area(lines, count, ceiling, w, h, back, plain, id)
 		ceiling = ceiling,
 		series = lines,
 		marker = back,
-		painter = plain and charts.smooth or painter,
+		painter = plain and charts.smooth or dither,
 	})
 end
 

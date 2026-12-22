@@ -10,10 +10,9 @@
 
 local dither = {}
 
--- The side of a dot, points. A path is drawn crisp where the terminal's kit can (`crisp`), so that
--- a dot is whole pixels at any scale; an older kit smooths its edges.
+-- The side of a dot, points. A path is drawn crisp (`crisp`), so that a dot is whole pixels at any
+-- scale.
 local DOT = 2
-local CRISP = pencere.Path ~= nil and pencere.Path.crisp ~= nil
 -- Dots a path holds at most: a rectangle is five steps, a path takes 4096. Each run of lit dots is a
 -- rectangle, and each step of it a table of the page's memory: a page draws a few charts in dots, not
 -- dozens.
@@ -90,11 +89,7 @@ function dither.grid(cols, rows, color_at, dot, x0, y0)
 	local paths = {}
 	for _, color in order do
 		for _, path in groups[color].paths do
-			path:fill(color)
-			if CRISP then
-				path:crisp()
-			end
-			paths[#paths + 1] = path
+			paths[#paths + 1] = path:fill(color):crisp()
 		end
 	end
 	return paths
@@ -201,10 +196,8 @@ function dither.marker(model)
 		paths[#paths + 1] = pencere.path():rect(x - dot, (row - 1) * dot, 3 * dot, 3 * dot):fill("foreground")
 		paths[#paths + 1] = pencere.path():rect(x, row * dot, dot, dot):fill(point[3])
 	end
-	if CRISP then
-		for _, path in paths do
-			path:crisp()
-		end
+	for _, path in paths do
+		path:crisp()
 	end
 	return paths
 end

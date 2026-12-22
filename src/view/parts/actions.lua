@@ -160,7 +160,7 @@ local function open_shell()
 end
 
 local function copy(words, what)
-	kit.gather({ copy = words })
+	b.copy(words)
 	toast("Copied " .. what .. ".", "ok", 2)
 end
 
@@ -208,8 +208,8 @@ end
 
 -- --- Commands --------------------------------------------------------------------------------------------------
 
--- Does the command `id` of this file; nil where it is not one of them. `near` is the element a menu
--- opens by (the button that asked).
+-- Does the command `id` of this file. Whether it was one of them (nil where not). `near` is the element
+-- a menu opens by (the button that asked).
 function actions.command(id, near)
 	local signal = BY_ID[id]
 	if signal ~= nil then
@@ -352,7 +352,7 @@ local function answered_renice(answer)
 	set_nice(d.target, nice)
 end
 
--- An action of a dialog or a toast of this file. Whether it was one of them, and its reply.
+-- An action of a dialog or a toast of this file. Whether it was one of them (nil where not).
 function actions.action(action)
 	local from, kind = action.from, action.kind
 	if from == "confirm" and kind == "answer" then
