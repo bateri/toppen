@@ -184,11 +184,17 @@ pub struct Watch {
 }
 
 impl Watch {
-    /// What was seen so far, oldest first; the samples that come after are the next ones.
+    /// What was seen before the latest sample, oldest first. The latest is the first of the next ones:
+    /// a point does not say all a sample does, and another may not come for long, or at all while
+    /// the updates are paused.
     pub fn history(&mut self) -> (Vec<Point>, Duration) {
         let state = self.shared.lock();
-        self.seen = state.seq;
-        (state.history.points().cloned().collect(), state.interval)
+        self.seen = state.seq.saturating_sub(1);
+        let mut points: Vec<Point> = state.history.points().cloned().collect();
+        if state.seq > 0 {
+            points.pop();
+        }
+        (points, state.interval)
     }
 
     /// Waits for samples newer than the ones seen, and gives them oldest first; `None` once `ended`
@@ -331,6 +337,36 @@ mod tests {
         let (history, interval) = watch.history();
         assert!(history.len() >= 4);
         assert_eq!(interval, TICK);
+    }
+
+    /// The page's parts watch on threads of their own: one that begins to watch after another's
+    /// first look has that look whole, at once, though no other comes (a pause, a long interval).
+    #[test]
+    fn a_watcher_that_comes_after_a_look_is_given_it_whole_and_not_in_the_history_too() {
+        let sampler = started();
+        let mut first = sampler.watch();
+        first.next(&never).unwrap();
+        sampler.set_paused(true);
+        thread::sleep(TICK * 4);
+        let latest = sampler.latest().unwrap();
+        let mut late = sampler.watch();
+        let (history, _) = late.history();
+        assert!(!history.is_empty() && history.iter().all(|point| point.at < latest.at));
+        // (It would wait for ever for a sample that does not come: it is let go after a while.)
+        let given_up = Instant::now() + Duration::from_secs(2);
+        let waker = sampler.clone();
+        let waking = thread::spawn(move || {
+            thread::sleep(Duration::from_secs(2));
+            waker.wake();
+        });
+        let given = late.next(&|| Instant::now() >= given_up);
+        let given: Vec<f64> = given
+            .expect("the latest look is given")
+            .iter()
+            .map(|sample| sample.at)
+            .collect();
+        assert_eq!(given, [latest.at]);
+        waking.join().unwrap();
     }
 
     #[test]

@@ -135,6 +135,17 @@ fn figures(page: &Page) -> usize {
 
 #[test]
 #[ignore = "opens the kit's interpreter: make test-page"]
+fn a_page_that_opens_after_the_only_look_at_the_machine_shows_it() {
+    let session = session_over(Fixture::small(), Duration::from_secs(3600));
+    let mut before = session.sampler.watch();
+    before.next(&|| false).expect("the machine is looked at");
+    // `open` waits for the numbers of that look: no other comes for an hour.
+    let page = open(&session, WIDE, None).expect("the page opens");
+    assert!(page.says("54 processes"), "{}", short(&page));
+}
+
+#[test]
+#[ignore = "opens the kit's interpreter: make test-page"]
 fn the_four_cards_are_drawn_with_the_machines_numbers() {
     let (_session, page) = open_small(WIDE);
     for title in ["CPU", "Memory", "Network", "Disk"] {

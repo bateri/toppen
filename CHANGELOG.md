@@ -16,6 +16,8 @@
 - **The filter no longer looks empty over a filtered table.** After the terminal was restarted with
   toppen still running, the table stayed filtered while the filter box was empty. The box shows what
   you typed again, so you can see it and clear it.
+- **The cards no longer open empty.** Now and then they had no numbers until the next look at the machine,
+  and none at all while the updates were paused.
 
 ## [0.3.1] - 2026-11-27
 
